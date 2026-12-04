@@ -1,6 +1,6 @@
 # 刷卡記帳 CardLedger
 
-一個原生 iOS（SwiftUI + SwiftData + App Intents）記帳 App，透過 **iOS 捷徑自動化** 擷取刷卡資訊並自動記帳：
+一個 iPhone 記帳 App，透過 **iOS 捷徑自動化** 擷取刷卡資訊並自動記帳：
 
 - **銀行 App 推播通知** → 用「通知」自動化，一次涵蓋所有銀行 App（也可加入訊息、錢包）
 - **銀行刷卡簡訊** → 自動解析金額、商家、卡號末四碼、時間
@@ -11,51 +11,16 @@
 - 月份明細、分類圓餅圖、每日支出、各卡片統計、CSV 匯出（Excel 可直接開）
 - 資料只存在手機本機，不上傳任何伺服器
 
-## 系統需求
+## 安裝
 
-| 項目 | 需求 |
-|---|---|
-| 編譯 | Mac + Xcode 15 以上 |
-| 手機 | iOS 17 以上（Apple Pay「交易」自動化需要 iOS 17） |
-| 帳號 | 免費 Apple ID 即可安裝到自己手機（每 7 天要重新從 Xcode 安裝一次）；付費開發者帳號（每年 US$99）則一年有效 |
+需要 iOS 17 以上的 iPhone，以及一台 Windows 電腦。
 
-## 沒有 Mac？用 Windows 安裝
-
-GitHub Actions 會在雲端 Mac 上自動編譯、跑測試，並在 [Releases](../../releases) 提供 `CardLedger-unsigned.ipa`。
-
-1. 從 Releases 下載最新的 `CardLedger-unsigned.ipa`
-2. 在 Windows 安裝 [iTunes](https://www.apple.com/tw/itunes/)（非 Microsoft Store 版）與 [Sideloadly](https://sideloadly.io/)
+1. 到 [Releases](../../releases) 下載最新的 `CardLedger-unsigned.ipa`
+2. 在電腦安裝 [iTunes](https://www.apple.com/tw/itunes/)（非 Microsoft Store 版）與 [Sideloadly](https://sideloadly.io/)
 3. iPhone 用線接上電腦，打開 Sideloadly，把 IPA 拖進去，填入你的 Apple ID，按 Start
 4. iPhone「設定 → 一般 → VPN 與裝置管理」信任你的 Apple ID；「設定 → 隱私權與安全性 → 開發者模式」打開
-5. 免費 Apple ID 安裝的 App 每 7 天要用 Sideloadly 重新安裝一次（資料會保留）
-
-## 建置步驟
-
-### 方法 A：用 XcodeGen（推薦）
-
-```bash
-brew install xcodegen
-cd CardLedger
-xcodegen generate
-open CardLedger.xcodeproj
-```
-
-### 方法 B：手動建立 Xcode 專案
-
-1. Xcode → File → New → Project → iOS App，Product Name 填 `CardLedger`，Interface 選 SwiftUI，Storage 選 **None**
-2. Minimum Deployment 設為 iOS 17.0
-3. 刪掉 Xcode 自動產生的 `ContentView.swift` 與 `CardLedgerApp.swift`
-4. 把本資料夾的 `CardLedger/` 底下所有子資料夾拖進專案（勾選 Copy items if needed）
-5. （選用）新增 Unit Testing Bundle target，把 `CardLedgerTests/` 加進去
-
-### 安裝到 iPhone
-
-1. iPhone 用線接上 Mac，在 iPhone「設定 → 隱私權與安全性 → 開發者模式」打開
-2. Xcode 選 CardLedger target →「Signing & Capabilities」→ Team 選你的 Apple ID
-3. 若出現 Bundle ID 衝突，把 `com.example.cardledger` 改成你自己的，例如 `com.你的名字.cardledger`
-4. 上方裝置選你的 iPhone，按 ▶︎ 執行
-5. 第一次用免費帳號安裝：iPhone「設定 → 一般 → VPN 與裝置管理」信任你的開發者憑證
-6. **安裝後打開 App 一次**，捷徑 App 才會出現「刷卡記帳」的動作
+5. **安裝後打開 App 一次**，捷徑 App 才會出現「刷卡記帳」的動作
+6. 免費 Apple ID 安裝的 App 每 7 天要用 Sideloadly 重新安裝一次（資料會保留）
 
 ## 設定捷徑自動化
 
@@ -117,26 +82,7 @@ App 內「設定 → 設定捷徑自動記帳」也有同樣的圖文說明。
 
 每個動作都會回傳一段文字結果（例如「已記帳：統一超商 $85（餐飲）」），可以接在後面的捷徑動作使用（例如顯示通知）。
 
-## 專案結構
-
-```
-CardLedger/
-├── project.yml                     XcodeGen 設定
-├── CardLedger/
-│   ├── App/CardLedgerApp.swift     App 進入點、TabView
-│   ├── Design/                     設計 token（配色、間距、圓角）、Preview 假資料
-│   ├── Models/                     SwiftData 資料模型、分類／來源列舉
-│   ├── Parsing/
-│   │   ├── TransactionParser.swift 刷卡簡訊解析（金額、商家、卡號、日期）
-│   │   └── CategoryClassifier.swift 商家自動分類 + 學習
-│   ├── Persistence/LedgerStore.swift 資料存取、重複交易合併
-│   ├── Intents/                    捷徑動作（App Intents）
-│   └── Views/                      明細、統計、設定、編輯畫面
-└── CardLedgerTests/                解析器與去重的單元測試
-```
-
 ## 簡訊辨識不到怎麼辦？
 
 1. App →「設定 → 測試簡訊解析」，貼上你的簡訊看結果
 2. 商家辨識不到時仍會記帳，但會標示 ⚠️，點進去補上即可
-3. 若某家銀行格式完全解析不到，可以在 `TransactionParser.swift` 的 `parseMerchant` 加一條規則，並在 `TransactionParserTests.swift` 加一個測試案例
