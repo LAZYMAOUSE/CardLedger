@@ -1,0 +1,35 @@
+{
+  "name": "刷卡記帳",
+  "identifier": "io.github.lazymaouse.cardledger.source",
+  "subtitle": "用 iOS 捷徑自動記下刷卡消費",
+  "iconURL": "https://raw.githubusercontent.com/LAZYMAOUSE/CardLedger/main/CardLedger/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+  "website": "https://github.com/LAZYMAOUSE/CardLedger",
+  "tintColor": "#1E40AF",
+  "apps": [
+    {
+      "name": "刷卡記帳",
+      "bundleIdentifier": "com.example.cardledger",
+      "developerName": "LAZYMAOUSE",
+      "subtitle": "用 iOS 捷徑自動記下刷卡消費",
+      "localizedDescription": "透過捷徑自動化擷取銀行 App 推播、刷卡簡訊與 Apple Pay 交易，自動解析金額、商家、卡片並分類記帳。資料只存在手機本機。",
+      "iconURL": "https://raw.githubusercontent.com/LAZYMAOUSE/CardLedger/main/CardLedger/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "tintColor": "#1E40AF",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-04T05:12:36Z",
+          "localizedDescription": "v0.1.1 版本",
+          "downloadURL": "https://github.com/LAZYMAOUSE/CardLedger/releases/download/v0.1.1/CardLedger-unsigned.ipa",
+          "size": 422231,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
