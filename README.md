@@ -13,7 +13,21 @@
 
 ## 安裝
 
-需要 iOS 17 以上的 iPhone，以及一台 Windows 電腦。
+需要 iOS 17 以上的 iPhone。
+
+### 用 SideStore（推薦，之後可在手機上直接更新）
+
+在 SideStore「Sources」→ 右上角 ＋，貼上來源網址：
+
+```
+https://raw.githubusercontent.com/LAZYMAOUSE/CardLedger/main/apps.json
+```
+
+加入後在來源裡點「刷卡記帳」→「FREE」安裝。**安裝後打開 App 一次**，捷徑 App 才會出現「刷卡記帳」的動作。
+
+也可以只下載 IPA：`https://github.com/LAZYMAOUSE/CardLedger/releases/latest/download/CardLedger-unsigned.ipa`，在 SideStore「My Apps」→ 左上角 ＋ 選擇這個檔案。
+
+### 用電腦 Sideloadly
 
 1. 到 [Releases](../../releases) 下載最新的 `CardLedger-unsigned.ipa`
 2. 在電腦安裝 [iTunes](https://www.apple.com/tw/itunes/)（非 Microsoft Store 版）與 [Sideloadly](https://sideloadly.io/)
