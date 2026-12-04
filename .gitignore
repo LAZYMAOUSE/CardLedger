@@ -1,0 +1,10 @@
+# Xcode / XcodeGen 產生的檔案
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+Payload/
+*.ipa
+*.dSYM.zip
+.DS_Store

@@ -1,0 +1,202 @@
+import XCTest
+@testable import CardLedger
+
+final class TransactionParserTests: XCTestCase {
+
+    private var calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Asia/Taipei")!
+        return c
+    }()
+
+    private lazy var now = date(2026, 12, 4, 18, 0)
+
+    private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
+        calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+    }
+
+    private func parse(_ text: String) -> ParsedTransaction? {
+        TransactionParser.parse(text, now: now, calendar: calendar)
+    }
+
+    func testCathay() throws {
+        let p = try XCTUnwrap(parse("國泰世華銀行消費通知：您的信用卡末四碼1234於12/04 14:23在統一超商消費新臺幣85元。"))
+        XCTAssertEqual(p.amount, 85)
+        XCTAssertEqual(p.currency, "TWD")
+        XCTAssertEqual(p.merchant, "統一超商")
+        XCTAssertEqual(p.cardLast4, "1234")
+        XCTAssertEqual(p.bank, "國泰世華")
+        XCTAssertEqual(p.cardName, "國泰世華 •1234")
+        XCTAssertEqual(p.date, date(2026, 12, 4, 14, 23))
+        XCTAssertFalse(p.isRefund)
+    }
+
+    func testCTBC() throws {
+        let p = try XCTUnwrap(parse("中國信託：您末四碼5678信用卡12/04 13:45於全家便利商店刷卡消費NT$120，詳情請洽客服"))
+        XCTAssertEqual(p.amount, 120)
+        XCTAssertEqual(p.merchant, "全家便利商店")
+        XCTAssertEqual(p.bank, "中國信託")
+        XCTAssertEqual(p.date, date(2026, 12, 4, 13, 45))
+    }
+
+    func testTaishinWithMerchantLabel() throws {
+        let p = try XCTUnwrap(parse("【台新銀行】您的信用卡末4碼1111於2026/12/03 12:30消費新台幣1,280元，商店：UBER EATS"))
+        XCTAssertEqual(p.amount, 1280)
+        XCTAssertEqual(p.merchant, "UBER EATS")
+        XCTAssertEqual(p.date, date(2026, 12, 3, 12, 30))
+    }
+
+    func testDateWithoutTimeTodayUsesNow() throws {
+        let p = try XCTUnwrap(parse("玉山銀行刷卡通知：卡號末四碼2222，12/04 消費金額NT$350，特店：星巴克-信義店"))
+        XCTAssertEqual(p.merchant, "星巴克-信義店")
+        XCTAssertEqual(p.date, now)
+    }
+
+    func testMerchantAfterDateTime() throws {
+        let p = try XCTUnwrap(parse("富邦信用卡末四碼3333於12/04 20:15 MOMO購物網 消費金額NT$1,990"))
+        XCTAssertEqual(p.amount, 1990)
+        XCTAssertEqual(p.merchant, "MOMO購物網")
+        XCTAssertEqual(p.bank, "台北富邦")
+    }
+
+    func testMerchantStartingWithDigit() throws {
+        let p = try XCTUnwrap(parse("您以Apple Pay於7-ELEVEN消費NT$45"))
+        XCTAssertEqual(p.merchant, "7-ELEVEN")
+    }
+
+    func testMerchantInParentheses() throws {
+        let p = try XCTUnwrap(parse("永豐銀行：您的卡片末四碼4444於12/03消費NT$300(全聯福利中心)"))
+        XCTAssertEqual(p.merchant, "全聯福利中心")
+    }
+
+    func testFullWidthAndForeignCurrency() throws {
+        let p = try XCTUnwrap(parse("聯邦銀行：您的信用卡＊＊5555於１２／０２在ＡＭＡＺＯＮ消費ＵＳＤ１２．９９"))
+        XCTAssertEqual(p.amount, 12.99, accuracy: 0.001)
+        XCTAssertEqual(p.currency, "USD")
+        XCTAssertEqual(p.merchant, "AMAZON")
+        XCTAssertEqual(p.cardLast4, "5555")
+    }
+
+    func testChineseForeignCurrency() throws {
+        XCTAssertEqual(parse("您的信用卡於12/01消費日幣1,500元，商家：LAWSON")?.currency, "JPY")
+        XCTAssertEqual(parse("您的信用卡12/01於NETFLIX.COM消費1,500日圓")?.currency, "JPY")
+    }
+
+    func testRefund() throws {
+        let p = try XCTUnwrap(parse("兆豐銀行：您於12/04消費NT$500，已退款"))
+        XCTAssertTrue(p.isRefund)
+        XCTAssertNil(p.merchant)
+    }
+
+    func testIgnoredMessages() {
+        XCTAssertNil(parse("您於蝦皮購物之交易NT$599驗證碼為123456，請勿告知他人"))
+        XCTAssertNil(parse("感謝您的繳款，本行已於12/03收到您繳款NT$12,000"))
+        XCTAssertNil(parse("您末四碼1234之卡片於12/04交易失敗，額度不足"))
+        XCTAssertNil(parse("今天天氣很好"))
+    }
+
+    func testFutureDateMeansLastYear() throws {
+        let p = try XCTUnwrap(parse("第一銀行：您的信用卡12/31 23:50於HOTELS.COM消費NT$4,200"))
+        XCTAssertEqual(p.date, date(2025, 12, 31, 23, 50))
+    }
+
+    func testROCYear() throws {
+        let p = try XCTUnwrap(parse("民國115/12/02 中信卡末四碼9999 消費$88 店家:路易莎咖啡"))
+        XCTAssertEqual(p.merchant, "路易莎咖啡")
+        XCTAssertEqual(calendar.component(.year, from: p.date!), 2026)
+    }
+
+    func testAmountOnly() {
+        XCTAssertEqual(TransactionParser.parseAmount("NT$350.00", allowBareNumber: true)?.amount, 350)
+        XCTAssertEqual(TransactionParser.parseAmount("$1,234.5", allowBareNumber: true)?.amount, 1234.5)
+        XCTAssertEqual(TransactionParser.parseAmount("350", allowBareNumber: true)?.amount, 350)
+        XCTAssertEqual(TransactionParser.parseAmount("US$9.99", allowBareNumber: true)?.currency, "USD")
+        XCTAssertNil(TransactionParser.parseAmount("abc", allowBareNumber: true))
+    }
+
+    // MARK: - App 通知
+
+    private func notif(_ app: String, _ title: String, _ body: String) -> ParsedTransaction? {
+        TransactionParser.parseNotification(appName: app, title: title, body: body, now: now, calendar: calendar)
+    }
+
+    func testBankAppNotificationUsesAppNameForBank() throws {
+        let p = try XCTUnwrap(notif("Richart Life", "刷卡消費通知", "您的信用卡於12/04 14:23在全家便利商店消費NT$65"))
+        XCTAssertEqual(p.amount, 65)
+        XCTAssertEqual(p.merchant, "全家便利商店")
+        XCTAssertEqual(p.bank, "台新")
+
+        let d = try XCTUnwrap(notif("大戶 DAWHO", "交易通知", "NT$1,200 於 IKEA新莊店"))
+        XCTAssertEqual(d.merchant, "IKEA新莊店")
+        XCTAssertEqual(d.bank, "永豐")
+    }
+
+    func testWalletTitleIsMerchant() throws {
+        let p = try XCTUnwrap(notif("錢包", "星巴克", "使用 國泰世華 CUBE 卡支付 NT$150.00"))
+        XCTAssertEqual(p.amount, 150)
+        XCTAssertEqual(p.merchant, "星巴克")
+        XCTAssertEqual(p.bank, "國泰世華")
+        XCTAssertEqual(notif("Wallet", "全家便利商店", "NT$85.00")?.merchant, "全家便利商店")
+    }
+
+    func testCardSpendWithBalanceIsKept() throws {
+        let p = try XCTUnwrap(notif("CUBE", "消費通知", "您的CUBE卡末四碼1234於12/04 14:23在全聯消費NT$520，可用餘額NT$49,480"))
+        XCTAssertEqual(p.amount, 520)
+        XCTAssertEqual(p.merchant, "全聯")
+    }
+
+    func testNonSpendingNotificationsAreIgnored() {
+        XCTAssertNil(notif("LINE Bank", "登入通知", "您的帳號已於新裝置登入"))
+        XCTAssertNil(notif("玉山 Wallet", "優惠活動", "刷卡滿3,000送300元"))
+        XCTAssertNil(notif("中國信託", "限時優惠", "即日起刷卡最高享10%回饋，單筆滿NT$1,000現折100"))
+        XCTAssertNil(notif("LINE Bank", "入帳通知", "您的帳戶薪轉入帳NT$45,000"))
+        XCTAssertNil(notif("CUBE", "轉帳成功", "您已轉帳NT$2,000至xxx帳戶"))
+    }
+
+    func testRefundNotification() throws {
+        let p = try XCTUnwrap(notif("Richart Life", "退款通知", "您的信用卡NT$300退款已入帳"))
+        XCTAssertTrue(p.isRefund)
+    }
+
+    func testCategory() {
+        let defaults = UserDefaults(suiteName: "test-\(UUID())")!
+        XCTAssertEqual(CategoryClassifier.classify(merchant: "UBER EATS", defaults: defaults), .food)
+        XCTAssertEqual(CategoryClassifier.classify(merchant: "Uber", defaults: defaults), .transport)
+        XCTAssertEqual(CategoryClassifier.classify(merchant: "NETFLIX.COM", defaults: defaults), .entertainment)
+        XCTAssertEqual(CategoryClassifier.classify(merchant: "全聯福利中心", defaults: defaults), .groceries)
+        CategoryClassifier.learn(merchant: "阿嬤的店", category: .food, defaults: defaults)
+        XCTAssertEqual(CategoryClassifier.classify(merchant: "阿嬤的店", defaults: defaults), .food)
+    }
+}
+
+@MainActor
+final class LedgerStoreTests: XCTestCase {
+
+    func testApplePayAndSMSAreMerged() throws {
+        let store = LedgerStore(inMemory: true)
+        let t = Date.now
+
+        let first = try store.addCaptured(amount: 85, currency: "TWD", merchant: "7-Eleven", cardName: "國泰 CUBE 卡",
+                                          date: t, source: .applePay)
+        guard case .inserted = first else { return XCTFail("第一筆應該新增") }
+
+        let second = try store.addCaptured(amount: 85, currency: "TWD", merchant: "統一超商", cardName: "國泰世華 •1234",
+                                           date: t.addingTimeInterval(120), source: .sms, rawText: "簡訊")
+        guard case .merged(let merged) = second else { return XCTFail("第二筆應該合併") }
+        XCTAssertEqual(merged.merchant, "7-Eleven")
+        XCTAssertTrue(merged.cardName.contains("•1234"))
+
+        let all = try store.entries(from: t.addingTimeInterval(-3600), to: t.addingTimeInterval(3600))
+        XCTAssertEqual(all.count, 1)
+    }
+
+    func testDifferentAmountsAreNotMerged() throws {
+        let store = LedgerStore(inMemory: true)
+        let t = Date.now
+        try store.addCaptured(amount: 85, currency: "TWD", merchant: "A", cardName: nil, date: t, source: .sms)
+        try store.addCaptured(amount: 86, currency: "TWD", merchant: "B", cardName: nil, date: t, source: .sms)
+        try store.addCaptured(amount: 85, currency: "TWD", merchant: "C", cardName: nil, date: t.addingTimeInterval(3600), source: .sms)
+        let all = try store.entries(from: t.addingTimeInterval(-7200), to: t.addingTimeInterval(7200))
+        XCTAssertEqual(all.count, 3)
+    }
+}
