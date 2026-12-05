@@ -17,10 +17,7 @@ struct SettingsView: View {
                     } label: {
                         Label("設定捷徑自動記帳", systemImage: "bolt.fill")
                     }
-                    ShortcutsLink()
-                        .shortcutsLinkStyle(.automaticOutline)
-                        .frame(maxWidth: .infinity)
-                        .listRowBackground(Color.clear)
+                    OpenShortcutsButton()
                 } header: {
                     Text("捷徑")
                 }
@@ -147,37 +144,50 @@ struct ShortcutGuideView: View {
     var body: some View {
         List {
             Section {
-                GuideStep(number: 1, text: "打開「捷徑」App →「自動化」→ 右上角＋")
-                GuideStep(number: 2, text: "選「訊息」，「訊息包含」填入「消費」（或你的銀行簡訊固定會出現的字，例如「刷卡」），寄件者可指定銀行號碼")
-                GuideStep(number: 3, text: "選「立即執行」，並關閉「執行時通知」")
-                GuideStep(number: 4, text: "新增動作：搜尋「刷卡記帳」→ 選「解析刷卡訊息並記帳」")
-                GuideStep(number: 5, text: "把「訊息內容」設成變數「捷徑輸入」→「內容」")
-            } header: {
-                Text("① 銀行刷卡簡訊")
-            } footer: {
-                Text("驗證碼（OTP）、繳款通知、交易失敗的簡訊會自動略過，不會被記帳。")
+                VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
+                    Text("只要設定一次，之後刷卡收到銀行通知就會自動記帳。")
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("iOS 不允許 App 自動建立自動化，請照下面步驟在「捷徑」App 手動新增，約 1 分鐘。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, Theme.Spacing.xs)
+                OpenShortcutsButton()
             }
 
             Section {
-                GuideStep(number: 1, text: "「自動化」→＋ → 選「交易」（錢包）")
-                GuideStep(number: 2, text: "勾選要追蹤的卡片，類別全選，選「立即執行」")
-                GuideStep(number: 3, text: "新增動作「記一筆刷卡」")
-                GuideStep(number: 4, text: "金額 → 變數「捷徑輸入」的「金額」；商家 →「商家」；卡片 →「卡片或票卡」")
+                GuideStep(number: 1, text: "打開「捷徑」App → 下方「自動化」→ 右上角＋")
+                GuideStep(number: 2, text: "選「通知」，App 勾選你的銀行 App，例如 CUBE、玉山 Wallet、中國信託、Richart Life、大戶 DAWHO、星展 Card+、HSBC Card+、LINE Bank；也可以加入「訊息」與「錢包」")
+                GuideStep(number: 3, text: "選「立即執行」→ 下一步")
+                GuideStep(number: 4, text: "搜尋「刷卡記帳」→ 選「記下刷卡通知」")
+                GuideStep(number: 5, text: "點動作裡的 App、標題、內文，分別選「捷徑輸入」的 App、標題、內文 → 完成")
             } header: {
-                Text("② Apple Pay 交易")
+                Text("① 銀行 App 推播通知（推薦）")
             } footer: {
-                Text("同一筆消費若 Apple Pay 與銀行簡訊都觸發，15 分鐘內同金額會自動合併，不會重複記帳。")
+                Text("一個自動化就能涵蓋所有銀行 App。行銷、登入提醒等非刷卡通知會自動略過；同一筆消費重複觸發也會自動合併。")
             }
 
             Section {
-                GuideStep(number: 1, text: "「自動化」→＋ → 選「通知」（當我收到來自 App 的通知時）")
-                GuideStep(number: 2, text: "App 選你的銀行 App，例如 CUBE、玉山 Wallet、中國信託、Richart Life、大戶 DAWHO、星展 Card+、HSBC Card+、LINE Bank；也可以加入「訊息」與「錢包」")
-                GuideStep(number: 3, text: "選「立即執行」")
-                GuideStep(number: 4, text: "新增動作「記下刷卡通知」，App →「捷徑輸入」的 App、標題 →「標題」、內文 →「內文」")
+                GuideStep(number: 1, text: "「自動化」→＋ → 選「訊息」，「訊息包含」填入「消費」（或你的銀行簡訊固定會出現的字，例如「刷卡」）")
+                GuideStep(number: 2, text: "選「立即執行」→ 下一步")
+                GuideStep(number: 3, text: "搜尋「刷卡記帳」→ 選「解析刷卡訊息並記帳」")
+                GuideStep(number: 4, text: "把「訊息內容」設成「捷徑輸入」→「內容」")
             } header: {
-                Text("③ 銀行 App 推播通知（推薦）")
+                Text("② 銀行刷卡簡訊")
             } footer: {
-                Text("一個自動化就能涵蓋所有銀行 App。若已加入「訊息」和「錢包」，就不需要再設定 ① 和 ②；就算重複設定，同一筆也會自動合併。非刷卡通知（行銷、登入提醒）會自動略過。")
+                Text("若 ① 已勾選「訊息」，這個可以不用設定。驗證碼（OTP）、繳款通知、交易失敗的簡訊會自動略過。")
+            }
+
+            Section {
+                GuideStep(number: 1, text: "「自動化」→＋ → 選「交易」（錢包），勾選要追蹤的卡片，選「立即執行」")
+                GuideStep(number: 2, text: "搜尋「刷卡記帳」→ 選「記一筆刷卡」")
+                GuideStep(number: 3, text: "金額 →「捷徑輸入」的「金額」；商家 →「商家」；卡片 →「卡片或票卡」")
+            } header: {
+                Text("③ Apple Pay 交易")
+            } footer: {
+                Text("Apple Pay 與銀行通知都觸發時，15 分鐘內同金額會自動合併成一筆。")
             }
 
             Section {
@@ -188,12 +198,31 @@ struct ShortcutGuideView: View {
             }
 
             Section {
-                ShortcutsLink()
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
+                OpenShortcutsButton()
+            } footer: {
+                Text("在「捷徑」App 的「App」分頁點「刷卡記帳」，可以看到本 App 提供的所有動作。")
             }
         }
-        .navigationTitle("捷徑設定")
+        .navigationTitle("設定捷徑自動記帳")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// 直接打開「捷徑」App
+struct OpenShortcutsButton: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Button {
+            if let url = URL(string: "shortcuts://") { openURL(url) }
+        } label: {
+            Label("打開捷徑 App", systemImage: "arrow.up.forward.app")
+                .font(.body.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: Theme.minTapTarget)
+        }
+        .buttonStyle(.borderedProminent)
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
     }
 }
 
