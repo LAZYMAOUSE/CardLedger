@@ -26,6 +26,7 @@ struct ParseMessageIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         guard let parsed = TransactionParser.parse(text) else {
             let message = "不是刷卡消費訊息，已略過"
+            CaptureLog.add(action: "解析刷卡訊息", input: text, result: message, recorded: false)
             return .result(value: message, dialog: IntentDialog(stringLiteral: message))
         }
 
@@ -43,6 +44,7 @@ struct ParseMessageIntent: AppIntent {
         if result.entry.needsReview {
             message += "。沒辨識到商家，請到 App 補上"
         }
+        CaptureLog.add(action: "解析刷卡訊息", input: text, result: message, recorded: true)
         return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }
@@ -71,8 +73,10 @@ struct LogNotificationIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        let input = "App：\(appName ?? "（空）")｜標題：\(notificationTitle ?? "（空）")｜內文：\(body)"
         guard let parsed = TransactionParser.parseNotification(appName: appName, title: notificationTitle, body: body) else {
             let message = "不是刷卡消費通知，已略過"
+            CaptureLog.add(action: "記下刷卡通知", input: input, result: message, recorded: false)
             return .result(value: message, dialog: IntentDialog(stringLiteral: message))
         }
 
@@ -95,6 +99,7 @@ struct LogNotificationIntent: AppIntent {
         if result.entry.needsReview {
             message += "。沒辨識到商家，請到 App 補上"
         }
+        CaptureLog.add(action: "記下刷卡通知", input: input, result: message, recorded: true)
         return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

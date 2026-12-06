@@ -24,6 +24,11 @@ struct SettingsView: View {
 
                 Section("工具") {
                     NavigationLink {
+                        CaptureLogView()
+                    } label: {
+                        Label("捷徑執行紀錄", systemImage: "list.bullet.rectangle")
+                    }
+                    NavigationLink {
                         ParserPlaygroundView()
                     } label: {
                         Label("測試簡訊解析", systemImage: "text.viewfinder")
@@ -105,6 +110,61 @@ struct CSVExport: Transferable {
             return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
         }
         return field
+    }
+}
+
+// MARK: - 捷徑執行紀錄
+
+struct CaptureLogView: View {
+    @State private var items: [CaptureLogItem] = CaptureLog.items()
+
+    var body: some View {
+        List {
+            if items.isEmpty {
+                ContentUnavailableView(
+                    "還沒有執行紀錄",
+                    systemImage: "bolt.slash",
+                    description: Text("捷徑自動化每次呼叫本 App 都會記在這裡。收到刷卡通知後這裡仍是空的，代表自動化沒有觸發，請檢查「捷徑」App 的自動化設定。")
+                )
+            } else {
+                Section {
+                    ForEach(items) { item in
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                            HStack {
+                                Label(item.action, systemImage: item.recorded ? "checkmark.circle.fill" : "minus.circle")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(item.recorded ? Theme.positive : Color.secondary)
+                                Spacer()
+                                Text(item.date.formatted(date: .abbreviated, time: .shortened))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Text(item.result)
+                                .font(.subheadline)
+                            Text(item.input)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                } footer: {
+                    Text("只保留最近 50 筆。")
+                }
+            }
+        }
+        .navigationTitle("捷徑執行紀錄")
+        .refreshable { items = CaptureLog.items() }
+        .onAppear { items = CaptureLog.items() }
+        .toolbar {
+            if !items.isEmpty {
+                Button("清除") {
+                    CaptureLog.clear()
+                    items = []
+                }
+            }
+        }
     }
 }
 

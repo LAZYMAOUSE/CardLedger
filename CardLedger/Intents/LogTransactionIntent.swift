@@ -48,7 +48,9 @@ struct LogTransactionIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        let input = "金額：\(amount)｜商家：\(merchant ?? "（空）")｜卡片：\(card ?? "（空）")"
         guard let parsedAmount = TransactionParser.parseAmount(amount, allowBareNumber: true) else {
+            CaptureLog.add(action: "記一筆刷卡", input: input, result: "無法辨識金額", recorded: false)
             throw LedgerIntentError.invalidAmount(amount)
         }
 
@@ -65,6 +67,7 @@ struct LogTransactionIntent: AppIntent {
             isRefund: isRefund
         )
         let message = result.summary
+        CaptureLog.add(action: "記一筆刷卡", input: input, result: message, recorded: true)
         return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }
