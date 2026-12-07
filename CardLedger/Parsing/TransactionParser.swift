@@ -130,6 +130,8 @@ enum TransactionParser {
     private static let ignorePatterns = [
         "驗證碼|認證碼|動態密碼|一次性密碼|OTP",
         "交易失敗|未成功|授權失敗|拒絕交易|交易遭拒|額度不足",
+        // 交易確認（3D 驗證）提醒：還沒完成交易，之後會另外收到刷卡通知
+        "是否為本人|限\\s*[0-9]+\\s*分鐘(?:內)?有效",
     ]
 
     private static let refundPattern = "退款|退貨|退刷|刷退|取消交易|交易取消|沖正|退費|已退回"
@@ -235,7 +237,7 @@ enum TransactionParser {
             // Wallet／部分銀行 App 通知：NT$85.00 於 統一超商
             "[0-9]\\s*元?\\s*(?:於|在|@)\\s*(\(stopper)+)",
             // 消費NT$300(全聯福利中心)
-            "[0-9]\\s*元?\\s*\\(([^)]+)\\)",
+            "(?:(?:NT\\$|NTD|TWD|\\$)\\s*[0-9][0-9,.]*|[0-9][0-9,.]*\\s*元)\\s*\\(([^)]+)\\)",
         ]
         for p in patterns {
             if let m = s.firstMatch(of: p), let raw = m[1], let cleaned = cleanMerchant(raw) {

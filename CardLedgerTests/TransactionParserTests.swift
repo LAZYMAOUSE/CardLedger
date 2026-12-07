@@ -155,6 +155,14 @@ final class TransactionParserTests: XCTestCase {
         XCTAssertNil(notif("中國信託", "自動扣繳通知", "您的信用卡帳款NT$12,000已於12/05自動扣繳成功"))
     }
 
+    func testSinoPacConfirmationIgnoredAndMerchantLabel() throws {
+        XCTAssertNil(notif("永豐大咖", "", "【交易確認通知】永豐銀行提醒慎防詐騙,請確認是否為本人欲支付金額新臺幣 TWD 199,信用卡號末四碼8407(限5分鐘有效)。"))
+        let p = try XCTUnwrap(notif("永豐大咖", "", "永豐貴賓您好,末四碼8407感謝12/07 16:55刷卡台幣199元,商店名稱:SHOPEE,實際商店名稱請以信用卡帳單列示為準。謹慎理財信用至上循環利率5~15%"))
+        XCTAssertEqual(p.amount, 199)
+        XCTAssertEqual(p.merchant, "SHOPEE")
+        XCTAssertEqual(p.cardLast4, "8407")
+    }
+
     func testRealDBSNotification() throws {
         let p = try XCTUnwrap(notif("星展 Card+", "", "【星展信用卡刷卡交易】約 NT$130 元\n信用卡號末四碼 9223 於 12月07日 01:00 在 GOOGLE*COOKIERUN CRUM交易。"))
         XCTAssertEqual(p.amount, 130)
