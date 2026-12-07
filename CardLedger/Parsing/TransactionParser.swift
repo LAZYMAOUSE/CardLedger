@@ -75,6 +75,11 @@ enum TransactionParser {
         return parsed
     }
 
+    /// 綁卡驗證交易（例如綁定信用卡時扣的台幣 1 元），之後會自動取消，不記帳
+    static func isCardVerificationCharge(_ t: ParsedTransaction) -> Bool {
+        !t.isRefund && t.currency == "TWD" && t.amount <= 1
+    }
+
     static func isWalletApp(_ name: String) -> Bool {
         ["Wallet", "錢包"].contains { name.caseInsensitiveCompare($0) == .orderedSame }
     }

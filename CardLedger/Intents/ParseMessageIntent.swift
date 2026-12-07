@@ -29,6 +29,11 @@ struct ParseMessageIntent: AppIntent {
             CaptureLog.add(action: "解析刷卡訊息", input: text, result: message, recorded: false)
             return .result(value: message, dialog: IntentDialog(stringLiteral: message))
         }
+        if TransactionParser.isCardVerificationCharge(parsed) {
+            let message = "綁卡驗證交易（\(parsed.amount.money(parsed.currency))），已略過"
+            CaptureLog.add(action: "解析刷卡訊息", input: text, result: message, recorded: false)
+            return .result(value: message, dialog: IntentDialog(stringLiteral: message))
+        }
 
         let result = try LedgerStore.shared.addCaptured(
             amount: parsed.amount,
@@ -76,6 +81,11 @@ struct LogNotificationIntent: AppIntent {
         let input = "App：\(appName ?? "（空）")｜標題：\(notificationTitle ?? "（空）")｜內文：\(body)"
         guard let parsed = TransactionParser.parseNotification(appName: appName, title: notificationTitle, body: body) else {
             let message = "不是刷卡消費通知，已略過"
+            CaptureLog.add(action: "記下刷卡通知", input: input, result: message, recorded: false)
+            return .result(value: message, dialog: IntentDialog(stringLiteral: message))
+        }
+        if TransactionParser.isCardVerificationCharge(parsed) {
+            let message = "綁卡驗證交易（\(parsed.amount.money(parsed.currency))），已略過"
             CaptureLog.add(action: "記下刷卡通知", input: input, result: message, recorded: false)
             return .result(value: message, dialog: IntentDialog(stringLiteral: message))
         }

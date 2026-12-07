@@ -163,6 +163,14 @@ final class TransactionParserTests: XCTestCase {
         XCTAssertEqual(p.cardLast4, "8407")
     }
 
+    func testCardBindingVerification() throws {
+        XCTAssertNil(notif("永豐大咖", "", "【交易確認通知】永豐銀行提醒慎防詐騙,您的「綁定信用卡驗證」卡號末四碼8407,請確認是否為本人欲支付金額新臺幣 TWD 1 (限5分鐘有效)。"))
+        let p = try XCTUnwrap(notif("永豐大咖", "", "永豐貴賓您好,末四碼8407感謝12/07 16:55刷卡台幣1元,商店名稱:SHOPEE,實際商店名稱請以信用卡帳單列示為準。"))
+        XCTAssertTrue(TransactionParser.isCardVerificationCharge(p))
+        let normal = try XCTUnwrap(notif("永豐大咖", "", "永豐貴賓您好,末四碼8407感謝12/07 16:55刷卡台幣199元,商店名稱:SHOPEE"))
+        XCTAssertFalse(TransactionParser.isCardVerificationCharge(normal))
+    }
+
     func testRealDBSNotification() throws {
         let p = try XCTUnwrap(notif("星展 Card+", "", "【星展信用卡刷卡交易】約 NT$130 元\n信用卡號末四碼 9223 於 12月07日 01:00 在 GOOGLE*COOKIERUN CRUM交易。"))
         XCTAssertEqual(p.amount, 130)
