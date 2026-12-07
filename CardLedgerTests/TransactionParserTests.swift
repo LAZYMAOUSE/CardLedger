@@ -226,3 +226,19 @@ final class LedgerStoreTests: XCTestCase {
         XCTAssertEqual(all.count, 3)
     }
 }
+
+final class CardNamesTests: XCTestCase {
+    func testDisplayUsesAliasByLast4() {
+        let defaults = UserDefaults(suiteName: "CardNamesTests")!
+        defaults.removePersistentDomain(forName: "CardNamesTests")
+        XCTAssertEqual(CardNames.display("永豐 •8407", defaults: defaults), "永豐 •8407")
+
+        CardNames.set(last4: "8407", name: "大戶卡", defaults: defaults)
+        XCTAssertEqual(CardNames.display("永豐 •8407", defaults: defaults), "大戶卡")
+        XCTAssertEqual(CardNames.display("CUBE 卡／永豐 •8407", defaults: defaults), "CUBE 卡／大戶卡")
+        XCTAssertEqual(CardNames.display("國泰世華 •1234", defaults: defaults), "國泰世華 •1234")
+
+        CardNames.set(last4: "8407", name: "", defaults: defaults)
+        XCTAssertEqual(CardNames.display("永豐 •8407", defaults: defaults), "永豐 •8407")
+    }
+}

@@ -24,6 +24,11 @@ struct SettingsView: View {
 
                 Section("工具") {
                     NavigationLink {
+                        CardNamesView()
+                    } label: {
+                        Label("卡片名稱", systemImage: "creditcard")
+                    }
+                    NavigationLink {
                         CaptureLogView()
                     } label: {
                         Label("捷徑執行紀錄", systemImage: "list.bullet.rectangle")
@@ -95,7 +100,7 @@ struct CSVExport: Transferable {
                 String(e.signedAmount),
                 e.currency,
                 e.isRefund ? "退款" : "消費",
-                e.cardName,
+                e.displayCardName,
                 e.source.displayName,
                 e.note,
             ]

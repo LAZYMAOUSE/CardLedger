@@ -219,6 +219,8 @@ private struct MonthSummaryCard: View {
 
 struct EntryRow: View {
     let entry: LedgerEntry
+    /// 卡名改了要重畫
+    @AppStorage(CardNames.storageKey) private var cardAliasData = Data()
 
     var body: some View {
         HStack(spacing: Theme.Spacing.md) {
@@ -260,7 +262,7 @@ struct EntryRow: View {
 
     private var subtitle: String {
         var parts = [entry.category.displayName, entry.date.formatted(.dateTime.hour().minute())]
-        if !entry.cardName.isEmpty { parts.append(entry.cardName) }
+        if !entry.cardName.isEmpty { parts.append(entry.displayCardName) }
         return parts.joined(separator: " · ")
     }
 
@@ -271,7 +273,7 @@ struct EntryRow: View {
             entry.category.displayName,
             entry.date.formatted(date: .omitted, time: .shortened),
         ]
-        if !entry.cardName.isEmpty { parts.append(entry.cardName) }
+        if !entry.cardName.isEmpty { parts.append(entry.displayCardName) }
         if entry.needsReview { parts.append("待補商家") }
         return parts.joined(separator: "，")
     }

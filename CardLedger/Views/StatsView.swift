@@ -34,6 +34,7 @@ private struct DailyTotal: Identifiable {
 private struct MonthStats: View {
     @Query private var entries: [LedgerEntry]
     @Query private var previousEntries: [LedgerEntry]
+    @AppStorage(CardNames.storageKey) private var cardAliasData = Data()
     private let month: Date
 
     init(month: Date) {
@@ -66,7 +67,7 @@ private struct MonthStats: View {
     }
 
     private var cards: [(name: String, total: Double)] {
-        Dictionary(grouping: local(entries)) { $0.cardName.isEmpty ? "未標示卡片" : $0.cardName }
+        Dictionary(grouping: local(entries)) { $0.cardName.isEmpty ? "未標示卡片" : $0.displayCardName }
             .map { (name: $0.key, total: $0.value.reduce(0) { $0 + $1.signedAmount }) }
             .sorted { $0.total > $1.total }
     }

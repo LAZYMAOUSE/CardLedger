@@ -100,6 +100,10 @@ struct EntryEditView: View {
                         TextField("例如：國泰世華 •1234", text: $cardName)
                             .multilineTextAlignment(.trailing)
                     }
+                    if CardNames.display(cardName) != cardName {
+                        LabeledContent("顯示卡名", value: CardNames.display(cardName))
+                            .foregroundStyle(.secondary)
+                    }
                     DatePicker("時間", selection: $date)
                     TextField("備註", text: $note, axis: .vertical)
                 }
