@@ -190,6 +190,9 @@ enum TransactionParser {
 
     private static let cardSpendPattern = "消費|刷卡|簽帳"
 
+    /// 繳信用卡帳單、自動扣繳之類的通知
+    private static let billPaymentPattern = "繳款|繳費|繳納|還款|扣繳|卡費|帳單"
+
     /// 真正的交易通知通常會有時間或卡號末四碼
     private static func hasTransactionDetail(_ s: String) -> Bool {
         matches(s, "(?<![0-9])[0-9]{1,2}:[0-9]{2}(?![0-9])") || parseCardLast4(s) != nil
@@ -197,8 +200,8 @@ enum TransactionParser {
 
     private static func shouldIgnore(_ s: String) -> Bool {
         if ignorePatterns.contains(where: { matches(s, $0) }) { return true }
-        // 繳款入帳通知（不是消費）
-        if s.contains("繳款"), !s.contains("消費"), !s.contains("刷卡") { return true }
+        // 繳卡費、繳款入帳通知（不是消費）
+        if matches(s, billPaymentPattern), !matches(s, cardSpendPattern) { return true }
         if matches(s, marketingPattern), !hasTransactionDetail(s) { return true }
         if matches(s, accountPattern), !matches(s, cardSpendPattern), !matches(s, refundPattern) { return true }
         return false

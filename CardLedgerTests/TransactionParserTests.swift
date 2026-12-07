@@ -151,6 +151,16 @@ final class TransactionParserTests: XCTestCase {
         XCTAssertNil(notif("中國信託", "限時優惠", "即日起刷卡最高享10%回饋，單筆滿NT$1,000現折100"))
         XCTAssertNil(notif("LINE Bank", "入帳通知", "您的帳戶薪轉入帳NT$45,000"))
         XCTAssertNil(notif("CUBE", "轉帳成功", "您已轉帳NT$2,000至xxx帳戶"))
+        XCTAssertNil(notif("星展 Card+", "", "您已於DBS Card+完成信用卡繳費,金額NT$8,279,扣款帳號末五碼49466,感謝您的愛用"))
+        XCTAssertNil(notif("中國信託", "自動扣繳通知", "您的信用卡帳款NT$12,000已於12/05自動扣繳成功"))
+    }
+
+    func testRealDBSNotification() throws {
+        let p = try XCTUnwrap(notif("星展 Card+", "", "【星展信用卡刷卡交易】約 NT$130 元\n信用卡號末四碼 9223 於 12月07日 01:00 在 GOOGLE*COOKIERUN CRUM交易。"))
+        XCTAssertEqual(p.amount, 130)
+        XCTAssertEqual(p.merchant, "GOOGLE*COOKIERUN CRUM")
+        XCTAssertEqual(p.cardLast4, "9223")
+        XCTAssertEqual(p.bank, "星展")
     }
 
     func testRefundNotification() throws {
