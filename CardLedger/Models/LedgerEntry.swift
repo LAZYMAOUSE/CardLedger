@@ -22,8 +22,6 @@ final class LedgerEntry {
     /// 自動解析時缺少商家等資訊，需要使用者確認
     var needsReview: Bool
     var createdAt: Date
-    /// 配對到的雲端發票號碼（空字串＝尚未配對）
-    var invoiceNumber: String = ""
 
     init(
         amount: Double,

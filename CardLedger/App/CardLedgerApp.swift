@@ -12,8 +12,6 @@ struct CardLedgerApp: App {
 }
 
 struct RootView: View {
-    @Environment(\.scenePhase) private var scenePhase
-
     var body: some View {
         TabView {
             EntryListView()
@@ -22,11 +20,6 @@ struct RootView: View {
                 .tabItem { Label("統計", systemImage: "chart.pie.fill") }
             SettingsView()
                 .tabItem { Label("設定", systemImage: "gearshape.fill") }
-        }
-        .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .active {
-                Task { await InvoiceSync.shared.syncIfNeeded() }
-            }
         }
     }
 }

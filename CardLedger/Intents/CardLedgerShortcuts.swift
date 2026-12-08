@@ -22,12 +22,6 @@ struct CardLedgerShortcuts: AppShortcutsProvider {
             systemImageName: "creditcard"
         )
         AppShortcut(
-            intent: SyncInvoicesIntent(),
-            phrases: ["用\(.applicationName)同步雲端發票"],
-            shortTitle: "同步雲端發票",
-            systemImageName: "doc.text.magnifyingglass"
-        )
-        AppShortcut(
             intent: MonthlySummaryIntent(),
             phrases: ["\(.applicationName)本月刷了多少", "\(.applicationName)這個月花多少"],
             shortTitle: "本月刷卡總額",
