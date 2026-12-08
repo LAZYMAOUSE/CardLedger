@@ -67,7 +67,8 @@ private struct MonthStats: View {
     }
 
     private var cards: [(name: String, total: Double)] {
-        Dictionary(grouping: local(entries)) { $0.cardName.isEmpty ? "未標示卡片" : $0.displayCardName }
+        let aliases = CardNames.decode(cardAliasData)
+        return Dictionary(grouping: local(entries)) { $0.cardName.isEmpty ? "未標示卡片" : CardNames.display($0.cardName, aliases: aliases) }
             .map { (name: $0.key, total: $0.value.reduce(0) { $0 + $1.signedAmount }) }
             .sorted { $0.total > $1.total }
     }

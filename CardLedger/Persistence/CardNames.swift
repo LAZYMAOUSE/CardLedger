@@ -12,7 +12,12 @@ enum CardNames {
     static let storageKey = "cardAliases"
 
     static func all(defaults: UserDefaults = .standard) -> [CardAlias] {
-        guard let data = defaults.data(forKey: storageKey),
+        decode(defaults.data(forKey: storageKey) ?? Data())
+    }
+
+    /// 從 @AppStorage 的資料解出卡名清單。畫面要直接讀 @AppStorage 的值，改名後才會即時重畫
+    static func decode(_ data: Data) -> [CardAlias] {
+        guard !data.isEmpty,
               let list = try? JSONDecoder().decode([CardAlias].self, from: data) else { return [] }
         return list.sorted { $0.last4 < $1.last4 }
     }
@@ -45,7 +50,10 @@ enum CardNames {
 
     /// 把卡片文字換成自訂卡名；合併過的「A／B」會分別替換、重複的只留一個
     static func display(_ cardName: String, defaults: UserDefaults = .standard) -> String {
-        let aliases = all(defaults: defaults)
+        display(cardName, aliases: all(defaults: defaults))
+    }
+
+    static func display(_ cardName: String, aliases: [CardAlias]) -> String {
         guard !aliases.isEmpty, !cardName.isEmpty else { return cardName }
         var seen = Set<String>()
         let parts = cardName.components(separatedBy: "／").map { part -> String in

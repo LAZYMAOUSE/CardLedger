@@ -21,6 +21,7 @@ struct EntryEditView: View {
     @State private var categoryTouched = false
     @State private var pasteMessage: String?
     @State private var confirmDelete = false
+    @AppStorage(CardNames.storageKey) private var cardAliasData = Data()
 
     private static let currencies = ["TWD", "USD", "JPY", "EUR", "GBP", "HKD", "CNY", "KRW", "SGD", "AUD", "CAD", "THB"]
 
@@ -100,8 +101,9 @@ struct EntryEditView: View {
                         TextField("例如：國泰世華 •1234", text: $cardName)
                             .multilineTextAlignment(.trailing)
                     }
-                    if CardNames.display(cardName) != cardName {
-                        LabeledContent("顯示卡名", value: CardNames.display(cardName))
+                    let shownCard = CardNames.display(cardName, aliases: CardNames.decode(cardAliasData))
+                    if shownCard != cardName {
+                        LabeledContent("顯示卡名", value: shownCard)
                             .foregroundStyle(.secondary)
                     }
                     DatePicker("時間", selection: $date)

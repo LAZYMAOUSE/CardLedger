@@ -33,7 +33,7 @@ struct CardNamesView: View {
     }
 
     var body: some View {
-        let aliases = CardNames.all()
+        let aliases = CardNames.decode(cardAliasData)
         let seen = seenCards
         let seenSet = Set(seen.map(\.last4))
         let manualOnly = aliases.filter { !seenSet.contains($0.last4) }
