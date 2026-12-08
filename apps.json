@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "0.1.8",
-          "date": "2026-12-08T00:26:24Z",
-          "localizedDescription": "v0.1.8 版本",
-          "downloadURL": "https://github.com/LAZYMAOUSE/CardLedger/releases/download/v0.1.8/CardLedger-unsigned.ipa",
-          "size": 489275,
+          "version": "0.1.9",
+          "date": "2026-12-08T09:12:49Z",
+          "localizedDescription": "v0.1.9 版本",
+          "downloadURL": "https://github.com/LAZYMAOUSE/CardLedger/releases/download/v0.1.9/CardLedger-unsigned.ipa",
+          "size": 489330,
           "minOSVersion": "17.0"
         }
       ],
