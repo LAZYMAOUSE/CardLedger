@@ -24,6 +24,11 @@ struct SettingsView: View {
 
                 Section("工具") {
                     NavigationLink {
+                        InvoiceSettingsView()
+                    } label: {
+                        Label("雲端發票", systemImage: "doc.text.magnifyingglass")
+                    }
+                    NavigationLink {
                         CardNamesView()
                     } label: {
                         Label("卡片名稱", systemImage: "creditcard")
@@ -58,7 +63,7 @@ struct SettingsView: View {
                 } header: {
                     Text("資料")
                 } footer: {
-                    Text("所有資料只存在這支 iPhone 上，不會上傳到任何伺服器。")
+                    Text("記帳資料只存在這支 iPhone 上，不會上傳到任何伺服器；雲端發票只會向財政部平台查詢。")
                 }
             }
             .navigationTitle("設定")

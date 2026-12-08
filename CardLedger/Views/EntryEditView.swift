@@ -122,6 +122,10 @@ struct EntryEditView: View {
                 if entry != nil {
                     Section {
                         LabeledContent("來源", value: source.displayName)
+                        if let number = entry?.invoiceNumber, !number.isEmpty {
+                            LabeledContent("雲端發票", value: number)
+                                .monospaced()
+                        }
                         Button("刪除這筆", role: .destructive) { confirmDelete = true }
                     }
                 }

@@ -136,3 +136,25 @@ struct MonthlySummaryIntent: AppIntent {
         return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }
+
+/// 捷徑動作「同步雲端發票」：抓載具發票並對上刷卡紀錄
+struct SyncInvoicesIntent: AppIntent {
+    static let title: LocalizedStringResource = "同步雲端發票"
+    static let description = IntentDescription(
+        "從財政部電子發票平台抓本月與上個月的載具發票，對上刷卡紀錄後把商家換成發票店名、品項寫進備註。需先在 App 設定雲端發票。",
+        categoryName: "記帳"
+    )
+    static let openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        let message: String
+        do {
+            message = try await InvoiceSync.shared.sync().message
+        } catch {
+            message = "同步失敗：\(error.localizedDescription)"
+        }
+        CaptureLog.add(action: "同步雲端發票", input: "", result: message, recorded: false)
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
+    }
+}
