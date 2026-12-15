@@ -154,6 +154,7 @@ final class TransactionParserTests: XCTestCase {
         XCTAssertNil(notif("星展 Card+", "", "您已於DBS Card+完成信用卡繳費,金額NT$8,279,扣款帳號末五碼49466,感謝您的愛用"))
         XCTAssertNil(notif("中國信託", "自動扣繳通知", "您的信用卡帳款NT$12,000已於12/05自動扣繳成功"))
         XCTAssertNil(notif("永豐大咖", "", "親愛的運動卡友,您上個月SPORT卡運動累積已達標且一般消費5646元,為自己的汗水鼓鼓掌!! 提醒您記得設定永豐帳戶自動扣繳信用卡帳款,即可享有一般消費最高2%豐點回饋"))
+        XCTAssertNil(notif("Richart Life", "", "每個月帳單一來就心跳加速?學費、保費、生活開銷接連報到,壓力真的不小。試試【帳單分期】幫自己喘口氣 分期成功且金額達NT$25,000贈摩斯雞塊序號1組(市價約NT$65),完成指定任務再抽iPhone18 Pro 謹慎理財信用至上,帳單消費分期各期利率及總費用年百分率為6.25%-15%"))
     }
 
     func testSinoPacConfirmationIgnoredAndMerchantLabel() throws {
