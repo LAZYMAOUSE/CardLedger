@@ -244,3 +244,60 @@ final class CardNamesTests: XCTestCase {
         XCTAssertEqual(CardNames.display("永豐 •8407", defaults: defaults), "永豐 •8407")
     }
 }
+
+final class CardFilterTests: XCTestCase {
+    private struct Item: CardSpending {
+        let cardName: String
+        let currency: String
+        let signedAmount: Double
+        init(_ cardName: String, _ amount: Double, _ currency: String = "TWD") {
+            self.cardName = cardName
+            self.currency = currency
+            self.signedAmount = amount
+        }
+    }
+
+    func testLast4sSplitsMergedCardNames() {
+        XCTAssertEqual(CardNames.last4s(in: "國泰 CUBE 卡／國泰世華 •1234"), ["1234"])
+        XCTAssertEqual(CardNames.last4s(in: "永豐 •8407／國泰世華 •1234"), ["8407", "1234"])
+        XCTAssertEqual(CardNames.last4s(in: "Apple Pay 卡"), [])
+    }
+
+    func testMatches() {
+        XCTAssertTrue(CardFilter.all.matches(""))
+        XCTAssertTrue(CardFilter.card("1234").matches("國泰 CUBE 卡／國泰世華 •1234"))
+        XCTAssertFalse(CardFilter.card("1234").matches("永豐 •8407"))
+        XCTAssertTrue(CardFilter.noNumber.matches(""))
+        XCTAssertTrue(CardFilter.noNumber.matches("國泰 CUBE 卡"))
+        XCTAssertFalse(CardFilter.noNumber.matches("永豐 •8407"))
+    }
+
+    func testOptionsTotalPerCard() {
+        let items = [
+            Item("永豐 •8407", 100),
+            Item("永豐 •8407", 250),
+            Item("永豐 •8407", -50),            // 退款
+            Item("國泰 CUBE 卡／國泰世華 •1234", 85),
+            Item("國泰世華 •1234", 30, "USD"),  // 外幣不算進台幣合計，但算筆數
+            Item("", 40),
+        ]
+        let aliases = [CardAlias(last4: "8407", name: "大戶卡")]
+        let options = CardFilter.options(for: items, aliases: aliases)
+
+        XCTAssertEqual(options.map(\.filter), [.card("8407"), .card("1234"), .noNumber])
+        XCTAssertEqual(options[0].title, "大戶卡 •8407")
+        XCTAssertEqual(options[0].total, 300)
+        XCTAssertEqual(options[0].count, 3)
+        XCTAssertEqual(options[1].title, "國泰世華 •1234")
+        XCTAssertEqual(options[1].total, 85)
+        XCTAssertEqual(options[1].count, 2)
+        XCTAssertEqual(options[2].total, 40)
+    }
+
+    func testTitleForCardWithoutEntries() {
+        let aliases = [CardAlias(last4: "8407", name: "大戶卡")]
+        XCTAssertEqual(CardFilter.card("8407").title(aliases: aliases, options: []), "大戶卡 •8407")
+        XCTAssertEqual(CardFilter.card("5555").title(aliases: aliases, options: []), "•5555")
+        XCTAssertEqual(CardFilter.all.title(aliases: aliases, options: []), "全部卡片")
+    }
+}

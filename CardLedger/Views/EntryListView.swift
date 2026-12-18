@@ -5,10 +5,12 @@ struct EntryListView: View {
     @State private var month: Date = .now.startOfMonth
     @State private var editing: LedgerEntry?
     @State private var showingAdd = false
+    /// 切換月份時保留，方便看同一張卡每個月刷多少
+    @State private var cardFilter: CardFilter = .all
 
     var body: some View {
         NavigationStack {
-            MonthEntryList(month: month) { editing = $0 }
+            MonthEntryList(month: month, cardFilter: $cardFilter) { editing = $0 }
                 .navigationTitle("刷卡明細")
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
@@ -74,9 +76,12 @@ private struct MonthEntryList: View {
     @Environment(\.modelContext) private var context
     @Query private var entries: [LedgerEntry]
     @State private var showOnlyReview = false
+    @Binding var cardFilter: CardFilter
+    /// 卡名改了要重畫
+    @AppStorage(CardNames.storageKey) private var cardAliasData = Data()
     let onSelect: (LedgerEntry) -> Void
 
-    init(month: Date, onSelect: @escaping (LedgerEntry) -> Void) {
+    init(month: Date, cardFilter: Binding<CardFilter>, onSelect: @escaping (LedgerEntry) -> Void) {
         let start = month.startOfMonth
         let end = month.endOfMonth
         _entries = Query(
@@ -84,11 +89,17 @@ private struct MonthEntryList: View {
             sort: \LedgerEntry.date,
             order: .reverse
         )
+        _cardFilter = cardFilter
         self.onSelect = onSelect
     }
 
+    /// 套用卡片篩選後的紀錄
+    private var cardEntries: [LedgerEntry] {
+        cardFilter == .all ? entries : entries.filter { cardFilter.matches($0.cardName) }
+    }
+
     private var visible: [LedgerEntry] {
-        showOnlyReview ? entries.filter(\.needsReview) : entries
+        showOnlyReview ? cardEntries.filter(\.needsReview) : cardEntries
     }
 
     private var groupedByDay: [(day: Date, items: [LedgerEntry])] {
@@ -98,13 +109,23 @@ private struct MonthEntryList: View {
     }
 
     var body: some View {
-        let reviewCount = entries.filter(\.needsReview).count
+        let aliases = CardNames.decode(cardAliasData)
+        let options = CardFilter.options(for: entries, aliases: aliases)
+        let filterTitle = cardFilter.title(aliases: aliases, options: options)
+        let reviewCount = cardEntries.filter(\.needsReview).count
 
         List {
             Section {
-                MonthSummaryCard(entries: entries)
+                MonthSummaryCard(entries: cardEntries,
+                                 title: cardFilter == .all ? "本月刷卡" : filterTitle)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+            }
+
+            if !options.isEmpty || cardFilter != .all {
+                Section {
+                    CardFilterMenu(filter: $cardFilter, options: options, title: filterTitle)
+                }
             }
 
             if reviewCount > 0 || showOnlyReview {
@@ -159,6 +180,12 @@ private struct MonthEntryList: View {
                 } description: {
                     Text("到「設定 → 設定捷徑自動記帳」完成設定後，刷卡時就會自動記帳；也可以按右上角＋手動新增。")
                 }
+            } else if cardEntries.isEmpty {
+                ContentUnavailableView {
+                    Label("這張卡這個月沒有紀錄", systemImage: "creditcard")
+                } description: {
+                    Text("點上方的卡片選單可以換一張卡，或選「全部卡片」。")
+                }
             }
         }
         .onChange(of: reviewCount) { _, newValue in
@@ -178,8 +205,48 @@ private struct MonthEntryList: View {
     }
 }
 
+/// 明細頁的卡片篩選選單，每張卡附本月金額
+private struct CardFilterMenu: View {
+    @Binding var filter: CardFilter
+    let options: [CardOption]
+    let title: String
+
+    var body: some View {
+        Menu {
+            Picker("卡片", selection: $filter.animation(.snappy)) {
+                Text("全部卡片").tag(CardFilter.all)
+                ForEach(options) { option in
+                    Text("\(option.title)　\(option.total.money(TransactionParser.defaultCurrency))")
+                        .tag(option.filter)
+                }
+                // 換月份後所選的卡可能沒有紀錄，仍要留在選單裡
+                if filter != .all, !options.contains(where: { $0.filter == filter }) {
+                    Text(title).tag(filter)
+                }
+            }
+        } label: {
+            HStack {
+                Label("卡片", systemImage: "creditcard")
+                    .foregroundStyle(Color.primary)
+                Spacer()
+                Text(title)
+                    .foregroundStyle(filter == .all ? Color.secondary : Theme.brand)
+                    .lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("依卡片篩選，目前：\(title)")
+        .sensoryFeedback(.selection, trigger: filter)
+    }
+}
+
 private struct MonthSummaryCard: View {
     let entries: [LedgerEntry]
+    var title = "本月刷卡"
 
     var body: some View {
         let totals = entries.totalsByCurrency()
@@ -187,7 +254,8 @@ private struct MonthSummaryCard: View {
         let others = totals.filter { $0.currency != TransactionParser.defaultCurrency }
 
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Label("本月刷卡", systemImage: "creditcard.fill")
+            Label(title, systemImage: "creditcard.fill")
+                .lineLimit(1)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.white.opacity(0.9))
 
